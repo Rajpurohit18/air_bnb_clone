@@ -51,12 +51,18 @@ class Listing < ApplicationRecord
     class_name: 'Booking'
 
   def self.in_bounds(bounds)
-    bounds = JSON.parse(bounds)
+    begin
+      bounds = JSON.parse(bounds)
+      
+      return self.all unless bounds["northEast"] && bounds["southWest"]
 
-    self.where('lat < ?', bounds["northEast"]["lat"].to_f)
-      .where('lat >?', bounds["southWest"]["lat"].to_f)
-      .where('long < ?', bounds["northEast"]["lng"].to_f)
-      .where('long > ?', bounds["southWest"]["lng"].to_f)
+      self.where('lat < ?', bounds["northEast"]["lat"].to_f)
+        .where('lat > ?', bounds["southWest"]["lat"].to_f)
+        .where('long < ?', bounds["northEast"]["lng"].to_f)
+        .where('long > ?', bounds["southWest"]["lng"].to_f)
+    rescue JSON::ParserError
+      self.all
+    end
   end
 
   def average_rating

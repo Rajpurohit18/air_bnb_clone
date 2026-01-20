@@ -1,6 +1,10 @@
 class Api::ListingsController < ApplicationController
   def index    
-    @listings = bounds ? Listing.in_bounds(bounds).with_attached_thumbnails.with_attached_photos.includes(:reviews) : Listing.all.with_attached_thumbnails.with_attached_photos.includes(:reviews)
+    @listings = if valid_bounds?
+      Listing.in_bounds(bounds).includes(:reviews)
+    else
+      Listing.all.includes(:reviews)
+    end
     
     if @listings
       render :index  
@@ -10,7 +14,7 @@ class Api::ListingsController < ApplicationController
   end
 
   def show
-    @listing = Listing.with_attached_thumbnails.with_attached_photos.includes(:reviews).includes(:reviewers).find_by(id: params[:id])
+    @listing = Listing.includes(:reviews).includes(:reviewers).find_by(id: params[:id])
 
     if @listing
       render :show
@@ -27,6 +31,16 @@ class Api::ListingsController < ApplicationController
 
   def bounds
     params[:bounds]
+  end
+
+  def valid_bounds?
+    return false if bounds.blank? || bounds == "undefined" || bounds == "null" || bounds == "{}"
+    begin
+      parsed = JSON.parse(bounds)
+      parsed.is_a?(Hash) && parsed["northEast"].present? && parsed["southWest"].present?
+    rescue JSON::ParserError
+      false
+    end
   end
 
   def user_id
