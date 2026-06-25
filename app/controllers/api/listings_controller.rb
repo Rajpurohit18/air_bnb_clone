@@ -22,7 +22,7 @@ class Api::ListingsController < ApplicationController
       render json: ["Listing not found!"], status: 422
     end
   end
-  
+
   private
 
   def listing_params

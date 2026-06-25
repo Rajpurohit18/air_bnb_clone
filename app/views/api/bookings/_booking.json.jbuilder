@@ -3,3 +3,5 @@ json.extract! booking, :id, :start_date, :end_date, :num_guests, :listing_id, :u
 json.listing do
   json.partial! 'api/listings/listing', listing: booking.listing
 end
+
+json.extract! booking, :id, :start_date, :end_date, :num_guests
