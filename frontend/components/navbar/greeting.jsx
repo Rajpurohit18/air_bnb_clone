@@ -19,6 +19,26 @@ class Greeting extends React.Component {
 
   render() {
     let { currentUser } = this.props;
+    let profilePic;
+    if (currentUser && currentUser.photoUrl) {
+      profilePic = (
+        <img
+          className="header__navbar-profile-photo" 
+          src={currentUser.photoUrl}
+          alt="profile photo"
+        />
+      );
+    } else {
+      profilePic = (
+        <img
+          className="header__navbar-profile-photo"
+          src={userPhoto}
+          alt="profile photo"
+        />
+      );
+    }
+
+    
 
     if (currentUser) {
       return (
@@ -26,13 +46,12 @@ class Greeting extends React.Component {
           <p className="header__navbar-welcome-msg">
             Welcome back, {currentUser.username}!
           </p>
-          <button className="header__navbar-profile" onClick={() => this.handleOpenModal('profile')}>
+          <button
+            className="header__navbar-profile"
+            onClick={() => this.handleOpenModal("profile")}
+          >
             <div className="header__navbar-profile-photo-container">
-              <img
-                className="header__navbar-profile-photo" 
-                src={currentUser.photoUrl}
-                alt="profile photo"
-              />
+              {profilePic}
             </div>
           </button>
           {/* <a

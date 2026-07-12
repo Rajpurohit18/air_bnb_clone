@@ -1,17 +1,18 @@
 import React from 'react';
 import { withRouter } from 'react-router-dom';
 import PulseLoaderAnim from '../../loaders/pulse_loader';
+import Modal from '../../modal/modal';
 import Header from '../../navbar/header';
-import ListingShowInfoOverlay from './listing_show_info_overlay';
+import ListingShowInfoOverlayContainer from './listing_show_info_overlay_container';
 import ListingShowHero from './listing_show_hero';
 import ListingShowDescription from './listing_show_description';
 import ListingShowPhotoOverview from './listing_show_photo_overview';
 import ListingShowAmenities from './listing_show_amenities';
 import ListingShowLocation from './listing_show_location';
-import ListingShowReviews from './listing_show_reviews';
+import ListingShowReviewsContainer from './listing_show_reviews_container';
 import ListingShowMeetHost from './listing_show_meet_host';
+import ListingShowRulesPolicy from './listing_show_rules_policy';
 import ListingShowFooter from './listing_show_footer';
-
 
 
 class ListingShow extends React.Component {
@@ -19,7 +20,7 @@ class ListingShow extends React.Component {
   constructor(props) {
     super(props);
     this.state = {
-      loading: false
+      loading: true
     }
 
     setTimeout(() => {
@@ -30,13 +31,31 @@ class ListingShow extends React.Component {
   }
   
   componentDidMount() {
+    window.scrollTo(0, 0);
     let listingId = this.props.match.params.listingId;
-    this.props.fetchListing(listingId);
+    this.props.fetchListing(listingId)
+      .then(action => this.props.fetchHost(action.listing.host_id));
+    this.props.fetchReviews(listingId);
   }
   
+
+  componentDidUpdate(prevProps, prevState) {
+    if (prevProps.match.params.listingId !== this.props.match.params.listingId) {
+          let listingId = this.props.match.params.listingId;
+    this.props.fetchListing(listingId)
+      .then(action => this.props.fetchHost(action.listing.host_id));
+    this.props.fetchReviews(listingId);
+    }
+  }
+  
+  
   render() {
-    if (this.state.loading || !this.props.listing) {
-      return <PulseLoaderAnim />
+    if (this.state.loading || !this.props.listing || !this.props.reviews || !this.props.users) {
+      return (
+        <div className="loader__container">
+          <PulseLoaderAnim />
+        </div>
+      );
     }
 
     let {
@@ -70,23 +89,26 @@ class ListingShow extends React.Component {
       num_reviews,
       photoUrls,
     } = this.props.listing;
-    let { listing, currentUser } = this.props;
+    let { listing, currentUser, users, reviews } = this.props;
+    let host = users[listing.host_id];
 
     return (
       <div className="listingshow__container-main">
+        <Modal />
         <Header type={"header__listing header__listing-show"} currentUser={currentUser} />        
 
-        <ListingShowInfoOverlay listing={listing}/>
+        <ListingShowInfoOverlayContainer listing={listing}/>
         <ListingShowHero listing={listing}/>
-        
+
         <div className="listingshow__content-wrapper">
-          <ListingShowDescription listing={listing}/>
+          <ListingShowDescription listing={listing} host={host}/>
           <ListingShowPhotoOverview listing={listing}/>
           <ListingShowAmenities listing={listing}/>
           <ListingShowLocation listing={listing}/>
-          <ListingShowReviews listing={listing}/>
-          <ListingShowMeetHost listing={listing}/>
-          <ListingShowFooter/>
+          <ListingShowReviewsContainer listing={listing} reviews={reviews}/>
+          <ListingShowMeetHost listing={listing} host={host}/>
+          <ListingShowRulesPolicy />
+          <ListingShowFooter />
         </div>
       </div>
     );

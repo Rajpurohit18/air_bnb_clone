@@ -324,17 +324,6 @@ ActiveRecord::Base.transaction do
     password: 'password'
   )
 
-  User.create(
-    firstname: 'Selam',
-    username: 'sweldu',
-    email: Faker::Internet.free_email,
-    bio: "Hi, I'm Selam! I am a software engineer with an insatiable curiosity to learn new technologies and apply capabilities to solve problems.",
-    joined_date: '2019-01-02',
-    password: 'password'
-  )
-
-
-
 
   ###################################
   # User Photos
@@ -1223,11 +1212,21 @@ ActiveRecord::Base.transaction do
       listing = Listing.all[idx]
 
       if idx < 9
-        file = EzDownload.open("https://aerbnb-seeds.s3-us-west-1.amazonaws.com/photos/listings/SF/0#{idx+1}-SF/0#{idx+1}-0#{photo_idx+1}-SF.jpg")  
+        # Full size Image
+        file = EzDownload.open("https://aerbnb-seeds.s3-us-west-1.amazonaws.com/photos/listings/SF/0#{idx+1}-SF/original/0#{idx+1}-0#{photo_idx+1}-SF.jpg")  
         listing.photos.attach(io: file, filename: "0#{idx+1}-0#{photo_idx+1}-SF.jpg")
+        
+        # Thumbnail
+        file = EzDownload.open("https://aerbnb-seeds.s3-us-west-1.amazonaws.com/photos/listings/SF/0#{idx+1}-SF/thumbnail/0#{idx+1}-0#{photo_idx+1}-SF-thumb.jpg")  
+        listing.thumbnails.attach(io: file, filename: "0#{idx+1}-0#{photo_idx+1}-SF-thumb.jpg")
       else
-        file = EzDownload.open("https://aerbnb-seeds.s3-us-west-1.amazonaws.com/photos/listings/SF/#{idx+1}-SF/#{idx+1}-0#{photo_idx+1}-SF.jpg")  
+        # Full size Image
+        file = EzDownload.open("https://aerbnb-seeds.s3-us-west-1.amazonaws.com/photos/listings/SF/#{idx+1}-SF/original/#{idx+1}-0#{photo_idx+1}-SF.jpg")  
         listing.photos.attach(io: file, filename: "#{idx+1}-0#{photo_idx+1}-SF.jpg")
+
+        # Thumbnail
+        file = EzDownload.open("https://aerbnb-seeds.s3-us-west-1.amazonaws.com/photos/listings/SF/#{idx+1}-SF/thumbnail/#{idx+1}-0#{photo_idx+1}-SF-thumb.jpg")  
+        listing.thumbnails.attach(io: file, filename: "#{idx+1}-0#{photo_idx+1}-SF-thumb.jpg")
       end
 
       listing.save!

@@ -10,17 +10,20 @@ class ListingIndex extends React.Component {
       loading: true
     };
 
-    setTimeout(() => this.setState({ loading: false }), 1000);
+    setTimeout(() => this.setState({ loading: false }), 4000);
   }
 
   componentDidMount() {
     // this.props.fetchListings();
+    setTimeout(() => {
+      document.body.classList.remove("landing__page");
+    }, 500); 
+
   }
 
   render() {
     let { listings, updateSearchCoords } = this.props;
     let listingHeader;
-    // debugger
 
     // Listing Header
     if (listings.length > 0) {
@@ -55,9 +58,9 @@ class ListingIndex extends React.Component {
     }
 
     // Loading Animation
-    if (this.state.loading || !listings) {
+    if (this.state.loading) {
       return (
-        <div className="listingindex__main">
+        <div className="listingindex__main loader__container">
           <PulseLoaderAnimation loading={this.state.loading} />
         </div>
       );
